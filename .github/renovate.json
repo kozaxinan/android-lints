@@ -27,14 +27,14 @@
   "prHourlyLimit": 2,
   "packageRules": [
     {
-      "description": "Cap Kotlin below 2.4.30 until GitHub CodeQL supports Kotlin 2.5+",
+      "description": "Cap Kotlin to 2.3.x (last series supporting JVM K1 / K1 kapt, and supported by CodeQL)",
       "matchPackageNames": [
         "androidx.compose.compiler:compiler",
         "/^org\\.jetbrains\\.kotlin/",
         "com.google.devtools.ksp"
       ],
       "groupName": "Kotlin",
-      "allowedVersions": "< 2.4.30"
+      "allowedVersions": "< 2.4.0"
     },
     {
       "matchPackageNames": [
