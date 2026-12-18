@@ -1,5 +1,7 @@
-apply plugin: 'com.android.library'
-apply plugin: 'maven-publish'
+plugins {
+    alias(libs.plugins.android.library)
+    id 'maven-publish'
+}
 
 group = 'com.kozaxinan.android-lints'
 

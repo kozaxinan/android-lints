@@ -27,22 +27,24 @@
   "prHourlyLimit": 2,
   "packageRules": [
     {
-      "matchPackagePatterns": [
+      "matchPackageNames": [
         "androidx.compose.compiler:compiler",
-        "org.jetbrains.kotlin.*",
+        "/^org\\.jetbrains\\.kotlin/",
         "com.google.devtools.ksp"
       ],
       "groupName": "Kotlin"
     },
     {
-      "matchPackagePatterns": [
-        "androidx.test*"
+      "matchPackageNames": [
+        "/^androidx\\.test/"
       ],
       "groupName": "androidx.test"
     },
     {
-      "matchPackagePatterns": [
-        "com.android.tools",
+      "matchPackageNames": [
+        "/^com\\.android\\.tools/",
+        "com.android.library",
+        "com.android.lint",
         "com.android.test",
         "com.android.application"
       ],
