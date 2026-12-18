@@ -73,3 +73,6 @@ gradle/is24.properties
 
 # Kotlin compiler
 .kotlin/
+
+# Git worktrees
+.worktrees/
