@@ -6,6 +6,7 @@ import com.android.tools.lint.detector.api.Issue
 import com.android.tools.lint.detector.api.JavaContext
 import com.android.tools.lint.detector.api.Scope
 import com.android.tools.lint.detector.api.Severity.INFORMATIONAL
+import com.intellij.psi.PsiField
 import org.jetbrains.uast.UAnnotated
 import org.jetbrains.uast.UField
 import org.jetbrains.uast.UMethod
@@ -23,9 +24,9 @@ internal class NetworkLayerClassSerializedNameDetector : RetrofitReturnTypeDetec
 
         override fun visitMethod(node: UMethod) {
             val nonFinalFields = findAllFieldsOf(node)
-                    .filterNot { !it.isStatic && it.getContainingUClass()?.isEnum == true }
+                    .filterNot { !it.isStatic && it.getContainingUClass()?.javaPsi?.isEnum == true }
                     .filterNot(::hasSerializedNameAnnotation)
-                    .map { it.name }
+                    .map { (it.javaPsi as? PsiField)?.name }
 
             if (nonFinalFields.isNotEmpty()) {
                 context.report(

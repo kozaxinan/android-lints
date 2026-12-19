@@ -10,6 +10,7 @@ import com.intellij.lang.jvm.JvmParameter
 import com.intellij.psi.PsiAnnotation
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiClassType
+import com.intellij.psi.PsiField
 import org.jetbrains.uast.UAnnotated
 import org.jetbrains.uast.UField
 import org.jetbrains.uast.UMethod
@@ -27,16 +28,16 @@ internal class NetworkLayerClassJsonDetector : RetrofitReturnTypeDetector() {
         override fun visitMethod(node: UMethod) {
             val allFields: Set<UField> =
                 findAllFieldsOf(node)
-                    .filterNot { !it.isStatic && it.getContainingUClass()?.isEnum == true }
+                    .filterNot { !it.isStatic && it.getContainingUClass()?.javaPsi?.isEnum == true }
                     .toSet()
 
             val classes: Set<PsiClass> = allFields
-                .mapNotNull { it.getContainingUClass() }
+                .mapNotNull { it.getContainingUClass()?.javaPsi }
                 .toSet()
 
             val checkedFields: MutableSet<String?> = allFields
                 .filterNot(::hasJsonNameAnnotation)
-                .map { it.name }
+                .map { (it.javaPsi as? PsiField)?.name }
                 .toMutableSet()
 
             if (checkedFields.isNotEmpty()) {
@@ -90,8 +91,8 @@ internal class NetworkLayerClassJsonDetector : RetrofitReturnTypeDetector() {
                 val bodyParameterType = bodyParameter.type
                 if (bodyParameterType is PsiClassType) {
                     val innerFields = findAllInnerFields(bodyParameterType)
-                        .filterNot { !it.isStatic && it.getContainingUClass()?.isEnum == true }
-                        .mapNotNull { it.getContainingUClass() }
+                        .filterNot { !it.isStatic && it.getContainingUClass()?.javaPsi?.isEnum == true }
+                        .mapNotNull { it.getContainingUClass()?.javaPsi }
                         .filterNot { hasJsonClassAnnotation(it.annotations) }
 
                     if (innerFields.isNotEmpty()) {

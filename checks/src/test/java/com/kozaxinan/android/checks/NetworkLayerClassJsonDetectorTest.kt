@@ -196,13 +196,13 @@ internal class NetworkLayerClassJsonDetectorTest : LintDetectorTest() {
             .run()
             .expect(
                 """
-              src/foo/Api.kt:8: Information: Return type doesn't have @JsonClass annotation for [PremiumType] classes [NetworkLayerClassJsonClassRule]
+              src/foo/Api.kt:8: Hint: Return type doesn't have @JsonClass annotation for [PremiumType] classes [NetworkLayerClassJsonClassRule]
                 fun get(): Dto
                     ~~~
-              src/foo/Api.kt:8: Information: Return type doesn't have @Json annotation for [ARVATO] fields [NetworkLayerClassJsonRule]
+              src/foo/Api.kt:8: Hint: Return type doesn't have @Json annotation for [ARVATO] fields [NetworkLayerClassJsonRule]
                 fun get(): Dto
                     ~~~
-              0 errors, 0 warnings
+              0 errors, 0 warnings, 2 hints
             """
             )
     }
@@ -300,10 +300,10 @@ No warnings.
             .testModes(TestMode.DEFAULT)
             .run()
             .expect(
-                """src/foo/Api.kt:8: Information: Body parameter doesn't have @JsonClass annotation for [RequestDto] classes [NetworkLayerBodyClassJsonClassRule]
+                """src/foo/Api.kt:8: Hint: Body parameter doesn't have @JsonClass annotation for [RequestDto] classes [NetworkLayerBodyClassJsonClassRule]
   fun theApiRequest(@Body theBody: RequestDto): ResponseDto
                           ~~~~~~~
-0 errors, 0 warnings"""
+0 errors, 0 warnings, 1 hint"""
             )
     }
 
@@ -355,10 +355,10 @@ No warnings.
             .testModes(TestMode.DEFAULT)
             .run()
             .expect(
-                """src/foo/Api.kt:8: Information: Body parameter doesn't have @JsonClass annotation for [RequestDto, InnerRequestDto] classes [NetworkLayerBodyClassJsonClassRule]
+                """src/foo/Api.kt:8: Hint: Body parameter doesn't have @JsonClass annotation for [RequestDto, InnerRequestDto] classes [NetworkLayerBodyClassJsonClassRule]
   fun theApiRequest(@Body theBody: RequestDto): ResponseDto
                           ~~~~~~~
-0 errors, 0 warnings"""
+0 errors, 0 warnings, 1 hint"""
             )
     }
 
@@ -405,10 +405,10 @@ No warnings.
             .issues(ISSUE_NETWORK_LAYER_CLASS_JSON_CLASS_RULE)
             .run()
             .expect(
-                """src/foo/Api.kt:9: Information: Return type doesn't have @JsonClass annotation for [EnumType] classes [NetworkLayerClassJsonClassRule]
+                """src/foo/Api.kt:9: Hint: Return type doesn't have @JsonClass annotation for [EnumType] classes [NetworkLayerClassJsonClassRule]
   suspend fun get(): Response<List<Dto>>
               ~~~
-0 errors, 0 warnings""".trimIndent()
+0 errors, 0 warnings, 1 hint""".trimIndent()
             )
     }
 
@@ -452,10 +452,10 @@ No warnings.
             .run()
             .expect(
                 """
-            src/foo/Api.kt:8: Information: Return type doesn't have @Json annotation for [totalNewResults] fields [NetworkLayerClassJsonRule]
+            src/foo/Api.kt:8: Hint: Return type doesn't have @Json annotation for [totalNewResults] fields [NetworkLayerClassJsonRule]
               fun get(): Dto
                   ~~~
-            0 errors, 0 warnings
+            0 errors, 0 warnings, 1 hint
             """
             )
     }
@@ -500,10 +500,10 @@ No warnings.
             .run()
             .expect(
                 """
-              src/foo/Api.kt:8: Information: Return type doesn't have @Json annotation for [totalNewResults] fields [NetworkLayerClassJsonRule]
+              src/foo/Api.kt:8: Hint: Return type doesn't have @Json annotation for [totalNewResults] fields [NetworkLayerClassJsonRule]
                 suspend fun get(some:String, iasda: Int): Dto
                             ~~~
-              0 errors, 0 warnings
+              0 errors, 0 warnings, 1 hint
             """
             )
     }
@@ -557,19 +557,19 @@ No warnings.
             .run()
             .expect(
                 """
-              src/foo/Api.kt:8: Information: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
+              src/foo/Api.kt:8: Hint: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
                 fun get(): Dto
                     ~~~
-              src/foo/Api2.kt:8: Information: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
+              src/foo/Api2.kt:8: Hint: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
                 fun get2(): Dto
                     ~~~~
-              src/foo/Api.kt:8: Information: Return type doesn't have @Json annotation for [totalResults, totalNewResults] fields [NetworkLayerClassJsonRule]
+              src/foo/Api.kt:8: Hint: Return type doesn't have @Json annotation for [totalResults, totalNewResults] fields [NetworkLayerClassJsonRule]
                 fun get(): Dto
                     ~~~
-              src/foo/Api2.kt:8: Information: Return type doesn't have @Json annotation for [totalResults, totalNewResults] fields [NetworkLayerClassJsonRule]
+              src/foo/Api2.kt:8: Hint: Return type doesn't have @Json annotation for [totalResults, totalNewResults] fields [NetworkLayerClassJsonRule]
                 fun get2(): Dto
                     ~~~~
-              0 errors, 0 warnings
+              0 errors, 0 warnings, 4 hints
             """
             )
     }
@@ -625,13 +625,13 @@ No warnings.
             .run()
             .expect(
                 """
-              src/foo/Api.kt:8: Information: Return type doesn't have @JsonClass annotation for [InnerDto] classes [NetworkLayerClassJsonClassRule]
+              src/foo/Api.kt:8: Hint: Return type doesn't have @JsonClass annotation for [InnerDto] classes [NetworkLayerClassJsonClassRule]
                 fun get(): Dto
                     ~~~
-              src/foo/Api.kt:8: Information: Return type doesn't have @Json annotation for [innerResults] fields [NetworkLayerClassJsonRule]
+              src/foo/Api.kt:8: Hint: Return type doesn't have @Json annotation for [innerResults] fields [NetworkLayerClassJsonRule]
                 fun get(): Dto
                     ~~~
-              0 errors, 0 warnings
+              0 errors, 0 warnings, 2 hints
             """
             )
     }
@@ -672,13 +672,13 @@ No warnings.
             .run()
             .expect(
                 """
-              src/foo/Api.kt:9: Information: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
+              src/foo/Api.kt:9: Hint: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
                 fun get(): Call<List<Dto>>
                     ~~~
-              src/foo/Api.kt:9: Information: Return type doesn't have @Json annotation for [totalResults, totalNewResults] fields [NetworkLayerClassJsonRule]
+              src/foo/Api.kt:9: Hint: Return type doesn't have @Json annotation for [totalResults, totalNewResults] fields [NetworkLayerClassJsonRule]
                 fun get(): Call<List<Dto>>
                     ~~~
-              0 errors, 0 warnings
+              0 errors, 0 warnings, 2 hints
             """
             )
     }
@@ -877,19 +877,19 @@ No warnings.
             .run()
             .expect(
                 """
-              src/foo/Api.java:8: Information: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
+              src/foo/Api.java:8: Hint: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
                 Dto get();
                     ~~~
-              src/foo/Api.java:11: Information: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
+              src/foo/Api.java:11: Hint: Return type doesn't have @JsonClass annotation for [Dto] classes [NetworkLayerClassJsonClassRule]
                 Dto get2();
                     ~~~~
-              src/foo/Api.java:8: Information: Return type doesn't have @Json annotation for [totalNewResults] fields [NetworkLayerClassJsonRule]
+              src/foo/Api.java:8: Hint: Return type doesn't have @Json annotation for [totalNewResults] fields [NetworkLayerClassJsonRule]
                 Dto get();
                     ~~~
-              src/foo/Api.java:11: Information: Return type doesn't have @Json annotation for [totalNewResults] fields [NetworkLayerClassJsonRule]
+              src/foo/Api.java:11: Hint: Return type doesn't have @Json annotation for [totalNewResults] fields [NetworkLayerClassJsonRule]
                 Dto get2();
                     ~~~~
-              0 errors, 0 warnings
+              0 errors, 0 warnings, 4 hints
             """
             )
     }

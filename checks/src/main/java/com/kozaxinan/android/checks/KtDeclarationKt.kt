@@ -3,57 +3,36 @@ package com.kozaxinan.android.checks
 import com.android.tools.lint.client.api.JavaEvaluator
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiClassType
-import com.intellij.psi.PsiEnumConstant
-import com.intellij.psi.PsiMember
+import com.intellij.psi.PsiPrimitiveType
 import com.intellij.psi.PsiSubstitutor
 import com.intellij.psi.PsiType
 import com.intellij.psi.PsiWildcardType
 import com.intellij.psi.impl.source.PsiClassReferenceType
-import org.jetbrains.kotlin.asJava.LightClassGenerationSupport
-import org.jetbrains.kotlin.asJava.elements.KtLightMember
-import org.jetbrains.kotlin.asJava.elements.KtLightModifierList
-import org.jetbrains.kotlin.descriptors.CallableDescriptor
-import org.jetbrains.kotlin.descriptors.DeclarationDescriptor
-import org.jetbrains.kotlin.descriptors.FunctionDescriptor
-import org.jetbrains.kotlin.descriptors.ValueDescriptor
-import org.jetbrains.kotlin.js.descriptorUtils.getKotlinTypeFqName
-import org.jetbrains.kotlin.js.descriptorUtils.nameIfStandardType
+import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtDeclaration
+import org.jetbrains.kotlin.psi.KtDeclarationWithReturnType
+import org.jetbrains.kotlin.psi.KtModifierListOwner
 import org.jetbrains.kotlin.psi.KtParameter
-import org.jetbrains.kotlin.resolve.descriptorUtil.module
-import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.uast.UClass
+import org.jetbrains.uast.UEnumConstant
 import org.jetbrains.uast.UField
 import org.jetbrains.uast.UMethod
 import org.jetbrains.uast.getContainingUClass
 import org.jetbrains.uast.toUElement
 import org.jetbrains.uast.toUElementOfType
 
-internal fun KtDeclaration.resolve(): DeclarationDescriptor? =
-    LightClassGenerationSupport
-        .getInstance(project)
-        .resolveToDescriptor(this)
-
-internal fun KtDeclaration.getKotlinType(): KotlinType? {
+internal fun KtDeclaration.kotlinTypeSimpleName(): String? {
+    val typedDeclaration = this as? KtDeclarationWithReturnType ?: return null
     return try {
-        when (val descriptor = resolve()) {
-            is ValueDescriptor -> descriptor.type
-            is CallableDescriptor -> if (descriptor is FunctionDescriptor && descriptor.isSuspend)
-                descriptor.module.builtIns.nullableAnyType else descriptor.returnType
-
-            else -> null
+        analyze(typedDeclaration) {
+            (typedDeclaration.returnType as? KaClassType)?.classId?.shortClassName?.asString()
         }
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         null
     }
 }
-
-internal fun KtLightMember<PsiMember>.kotlinTypeName(): String? =
-    kotlinOrigin
-        ?.getKotlinType()
-        ?.nameIfStandardType
-        ?.asString()
 
 
 fun UField.isTypeMutable(evaluator: JavaEvaluator): Boolean {
@@ -66,15 +45,14 @@ fun UField.isTypeMutable(evaluator: JavaEvaluator): Boolean {
         return true
     }
 
-    if ((sourcePsi as? KtParameter)?.getKotlinType()?.getKotlinTypeFqName(true)
-            ?.matchesAnyOf(KnownMutableKotlinCollections) == true
-    ) {
+    val kotlinSimpleName = (sourcePsi as? KtDeclaration)?.kotlinTypeSimpleName()
+    if (kotlinSimpleName == "MutableCollection" || kotlinSimpleName in KnownMutableCommonTypesSimpleNames) {
         return true
     }
 
     val uParamClass = type.let(evaluator::getTypeClass)?.toUElementOfType<UClass>() ?: return false
 
-    return uParamClass.name in KnownMutableCommonTypesSimpleNames
+    return uParamClass.javaPsi.name in KnownMutableCommonTypesSimpleNames
 }
 
 /** Lint can't read "Mutable*" Kotlin collections that are compiler intrinsics. */
@@ -155,6 +133,9 @@ fun findAllInnerFields(
     visitedTypes: MutableSet<PsiClassType> = mutableSetOf(),
 ): Set<UField> {
     val actualReturnType = findGenericClassType(typeRef)
+    if (PsiPrimitiveType.getUnboxedType(actualReturnType) != null) {
+        return emptySet()
+    }
     val typeClass: UClass = actualReturnType
         .resolve()
         .toUElement() as? UClass
@@ -168,7 +149,7 @@ fun findAllInnerFields(
     val innerFields: Set<UField> = typeClass
         .fields
         .filterNot(UField::hasSuperClassWithNonFinalValue)
-        .filterNot { it.isStatic && it !is PsiEnumConstant }
+        .filterNot { it.isStatic && it !is UEnumConstant }
         .toSet()
 
     return innerFields +
@@ -216,7 +197,5 @@ fun findGenericClassType(returnType: PsiClassType): PsiClassType {
     }
 }
 
-fun UMethod.isSuspend(): Boolean {
-    val modifiers = modifierList as? KtLightModifierList<*>
-    return modifiers?.kotlinOrigin?.hasModifier(KtTokens.SUSPEND_KEYWORD) ?: false
-}
+fun UMethod.isSuspend(): Boolean =
+    (sourcePsi as? KtModifierListOwner)?.hasModifier(KtTokens.SUSPEND_KEYWORD) == true
