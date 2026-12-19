@@ -16,7 +16,9 @@
   "automerge": false,
   "timezone": "Europe/Berlin",
   "commitMessagePrefix": "[DEPENDENCY]:",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "prConcurrentLimit": 3,
   "pruneStaleBranches": false,
   "vulnerabilityAlerts": {
