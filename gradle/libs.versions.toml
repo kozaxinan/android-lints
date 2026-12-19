@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.3.21"
+kotlin = "2.5.0"
 lint = "32.5.3"
 junit = "4.13.2"
 
