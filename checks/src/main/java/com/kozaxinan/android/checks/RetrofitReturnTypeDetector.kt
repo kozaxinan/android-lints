@@ -11,8 +11,6 @@ import com.intellij.psi.PsiType
 import com.intellij.psi.PsiWildcardType
 import com.intellij.psi.impl.source.PsiClassReferenceType
 import com.kozaxinan.android.checks.RetrofitReturnTypeDetector.Visitor
-import org.jetbrains.kotlin.asJava.elements.KtLightModifierList
-import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.uast.UAnnotated
 import org.jetbrains.uast.UClass
 import org.jetbrains.uast.UField
@@ -76,7 +74,7 @@ internal abstract class RetrofitReturnTypeDetector : Detector(), UastScanner {
 
             val returnType = node.returnType
             return when {
-                node.isSuspend() -> findAllInnerFields(node.parameters.last().type as PsiClassType)
+                node.isSuspend() -> findAllInnerFields(node.javaPsi.parameterList.parameters.last().type as PsiClassType)
                 returnType is PsiClassType && returnType.isResponseBody() -> emptySet()
                 returnType is PsiClassType && returnType.isNotUnitOrVoid() ->
                     findAllInnerFields(returnType)

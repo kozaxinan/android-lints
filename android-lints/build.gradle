@@ -8,10 +8,10 @@ group = 'com.kozaxinan.android-lints'
 android {
     namespace = "com.kozaxinan.android.lints"
 
-    compileSdk 34
+    compileSdk = 34
 
     defaultConfig {
-        minSdkVersion 19
+        minSdk = 19
     }
 
     buildFeatures {

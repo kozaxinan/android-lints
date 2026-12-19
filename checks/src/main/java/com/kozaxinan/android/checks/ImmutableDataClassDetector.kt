@@ -38,16 +38,18 @@ internal class ImmutableDataClassDetector : Detector(), UastScanner {
 
             if (containsEqualHashCode) {
                 val fields: List<UField> = node
+                    .javaPsi
                     .allFields
-                    .flatMap {
-                        if (it.type is PsiClassType) {
-                            findAllInnerFields(it.type as PsiClassType) + it
+                    .mapNotNull { it.toUElementOfType<UField>() }
+                    .flatMap { field ->
+                        val fieldType = field.type
+                        if (fieldType is PsiClassType) {
+                            findAllInnerFields(fieldType) + field
                         } else {
-                            listOf(it)
+                            listOf(field)
                         }
                     }
-                    .filterNot { it.name.contains("$") }
-                    .mapNotNull<PsiField, UField>(PsiField::toUElementOfType)
+                    .filterNot { (it.javaPsi as? PsiField)?.name?.contains("$") == true }
                     .filterNot(UField::hasSuperClassWithNonFinalValue)
 
                 validateDataClassFields(node, fields, context.evaluator)
@@ -69,9 +71,9 @@ internal class ImmutableDataClassDetector : Detector(), UastScanner {
             if (problematicFields.isNotEmpty()) {
                 val message = problematicFields.joinToString(separator = "\n") { field ->
                     if (!field.hasModifierProperty(PsiModifier.FINAL)) {
-                        "${field.name} is a var. It should be a val in a data class."
+                        "${(field.javaPsi as? PsiField)?.name} is a var. It should be a val in a data class."
                     } else {
-                        "${field.name} has a mutable type. Use an immutable type instead."
+                        "${(field.javaPsi as? PsiField)?.name} has a mutable type. Use an immutable type instead."
                     }
                 }
 

@@ -6,9 +6,9 @@ import com.android.tools.lint.detector.api.Issue
 import com.android.tools.lint.detector.api.JavaContext
 import com.android.tools.lint.detector.api.Scope
 import com.android.tools.lint.detector.api.Severity.ERROR
-import com.intellij.psi.PsiMember
+import com.intellij.psi.PsiField
 import com.intellij.psi.PsiModifier
-import org.jetbrains.kotlin.asJava.elements.KtLightMember
+import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.uast.UField
 import org.jetbrains.uast.UMethod
 import org.jetbrains.uast.getContainingUClass
@@ -29,23 +29,23 @@ internal class NetworkLayerClassImmutabilityDetector : RetrofitReturnTypeDetecto
             val nonFinalFields = fields.filterNot { it.hasModifierProperty(PsiModifier.FINAL) }
             if (nonFinalFields.isNotEmpty()) {
                 val fieldsText =
-                    nonFinalFields.map { "${it.name} in ${it.getContainingUClass()?.name}" }
+                    nonFinalFields.map { "${(it.javaPsi as? PsiField)?.name} in ${it.getContainingUClass()?.javaPsi?.name}" }
                 report(node, "Return type is not immutable. $fieldsText need to be final or val.")
             }
 
             val nonImmutableFields: List<UField> = fields
                 .filter {
                     val kotlinUClass = it.getContainingUClass()
-                    kotlinUClass != null && !kotlinUClass.isEnum
+                    kotlinUClass != null && !kotlinUClass.javaPsi.isEnum
                 }
                 .filter {
                     it.nameContainsMutable() ||
-                            (it.javaPsi as? KtLightMember<PsiMember>)?.kotlinTypeName()
-                                ?.contains("Mutable") ?: false
+                            (it.sourcePsi as? KtDeclaration)?.kotlinTypeSimpleName()
+                                ?.contains("Mutable") == true
                 }
             if (nonImmutableFields.isNotEmpty()) {
                 val fieldsText =
-                    nonImmutableFields.map { "${it.name} in ${it.getContainingUClass()?.name}" }
+                    nonImmutableFields.map { "${(it.javaPsi as? PsiField)?.name} in ${it.getContainingUClass()?.javaPsi?.name}" }
                 report(
                     node,
                     "Return type contains mutable class types. $fieldsText need to be immutable."
@@ -54,7 +54,7 @@ internal class NetworkLayerClassImmutabilityDetector : RetrofitReturnTypeDetecto
         }
 
         private fun UField.nameContainsMutable(): Boolean = try {
-            text.contains("Mutable")
+            (sourcePsi?.text ?: javaPsi?.text).orEmpty().contains("Mutable")
         } catch (exception: Exception) {
             false
         }
